@@ -1,37 +1,70 @@
 import { WebSocketServer, WebSocket } from 'ws';
 
-
-const clients = new Set();
+const rosClients = new Set();
+const frontendClients = new Set();
 
 export function createWebSocketServer(server) {
-    const wss = new WebSocketServer({ server });
+    const ws = new WebSocketServer({ server });
 
-    wss.on('connection', (ws) => {
-        console.log('ROS Plugin connected');
+    ws.on('connection', (socket) => {
+        console.log('Client connected');
 
-        clients.add(ws);
-
-        ws.on('message', (message) => {
+        socket.on('message', (message) => {
             try {
-                const data = JSON.parse(message.toString());
+                const data = JSON.parse(message);
+
+                if (data.type === 'register') {
+
+                    if (data.role === 'ros-plugin') {
+                        rosClients.add(ws);
+                        console.log('ROS Plugin registered');
+                    }
+
+                    if (data.role === 'frontend') {
+                        frontendClients.add(ws);
+                        console.log('Frontend registered');
+                    }
+
+                    return;
+                }
 
                 if (data.type === 'telemetry') {
-                    console.log('Telemetry received:', data.payload);
+
+                    console.log(
+                        'Telemetry received:',
+                        data.payload
+                    );
+
+                    for (const client of frontendClients) {
+                        if (
+                            client.readyState === WebSocket.OPEN
+                        ) {
+                            client.send(
+                                JSON.stringify({
+                                    type: 'telemetry',
+                                    payload: data.payload
+                                })
+                            );
+                        }
+                    }
                 }
             } catch (err) {
                 console.error(err);
             }
         });
 
-        ws.on('close', () => {
-            clients.delete(ws);
+        socket.on('close', () => {
+            rosClients.delete(ws);
+            frontendClients.delete(ws);
         });
     });
 
     return {
         sendCommand(command) {
-            for (const client of clients) {
-                if (client.readyState === WebSocket.OPEN) {
+            for (const client of rosClients) {
+                if (
+                    client.readyState === WebSocket.OPEN
+                ) {
                     client.send(
                         JSON.stringify({
                             type: 'command',

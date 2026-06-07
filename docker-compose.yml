@@ -1,5 +1,6 @@
 services:
   cloud-backend:
+    image: cloud-backend
     build:
       context: ./cloud-backend
     container_name: cloud-backend
@@ -12,6 +13,7 @@ services:
       retries: 5
 
   ros-plugin:
+    image: ros-plugin
     build:
       context: ./ros-plugin
     container_name: ros-plugin
@@ -20,6 +22,7 @@ services:
         condition: service_healthy
 
   frontend:
+    image: frontend
     build:
       context: ./frontend
     container_name: frontend
