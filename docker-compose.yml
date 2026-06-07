@@ -1,10 +1,19 @@
 services:
   cloud-backend:
+    image: cloud-backend
     build:
       context: ./cloud-backend
     container_name: cloud-backend
     ports:
       - "3000:3000"
+    env_file:
+      - ./cloud-backend/.env.docker
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - VITE_API_URL=http://cloud-backend:3000
+      - VITE_WS_URL=ws://cloud-backend:3000
+      - ROS_PLUGIN_URL=ws://ros-plugin:3000
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
       interval: 10s
@@ -12,14 +21,18 @@ services:
       retries: 5
 
   ros-plugin:
+    image: ros-plugin
     build:
       context: ./ros-plugin
     container_name: ros-plugin
     depends_on:
       cloud-backend:
         condition: service_healthy
+    environment:
+      - BACKEND_URL=ws://cloud-backend:3000
 
   frontend:
+    image: frontend
     build:
       context: ./frontend
     container_name: frontend
@@ -27,3 +40,5 @@ services:
       - "5173:5173"
     depends_on:
       - cloud-backend
+    environment:
+      - VITE_API_URL=http://localhost:3000

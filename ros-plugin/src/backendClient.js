@@ -14,7 +14,12 @@ class BackendClient {
         this.ws = new WebSocket(this.url);
 
         this.ws.on('open', () => {
-            console.log('Connected to backend server');
+            this.ws.send(
+                JSON.stringify({
+                    type: 'register',
+                    role: 'ros-plugin'
+                })
+            );
         });
 
         this.ws.on('message', (message) => {
