@@ -1,0 +1,29 @@
+services:
+  cloud-backend:
+    build:
+      context: ./cloud-backend
+    container_name: cloud-backend
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ros-plugin:
+    build:
+      context: ./ros-plugin
+    container_name: ros-plugin
+    depends_on:
+      cloud-backend:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - cloud-backend
