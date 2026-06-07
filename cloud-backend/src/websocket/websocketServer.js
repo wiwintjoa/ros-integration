@@ -1,4 +1,5 @@
 import { WebSocketServer, WebSocket } from 'ws';
+import robotStateService from '../services/robotStateService.js';
 
 const rosClients = new Set();
 const frontendClients = new Set();
@@ -16,12 +17,12 @@ export function createWebSocketServer(server) {
                 if (data.type === 'register') {
 
                     if (data.role === 'ros-plugin') {
-                        rosClients.add(ws);
+                        rosClients.add(socket);
                         console.log('ROS Plugin registered');
                     }
 
                     if (data.role === 'frontend') {
-                        frontendClients.add(ws);
+                        frontendClients.add(socket);
                         console.log('Frontend registered');
                     }
 
@@ -29,6 +30,8 @@ export function createWebSocketServer(server) {
                 }
 
                 if (data.type === 'telemetry') {
+
+                    robotStateService.update(data.payload);
 
                     console.log(
                         'Telemetry received:',
@@ -54,8 +57,8 @@ export function createWebSocketServer(server) {
         });
 
         socket.on('close', () => {
-            rosClients.delete(ws);
-            frontendClients.delete(ws);
+            rosClients.delete(socket);
+            frontendClients.delete(socket);
         });
     });
 

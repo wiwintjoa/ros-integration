@@ -1,36 +1,69 @@
+import { getConfig } from './config';
+
 let ws: WebSocket | null = null;
+let wsPromise: Promise<WebSocket> | null = null;
 
-export function connectTelemetry(onMessage, onClose) {
-  const url = import.meta.env.VITE_WS_URL;
-
-  if (!url) {
-    throw new Error("VITE_WS_URL is not defined");
+export async function connectTelemetry(onMessage, onClose) {
+  // If already connecting, return the existing promise
+  if (wsPromise) {
+    return wsPromise;
   }
 
-  // 🔥 prevent duplicate connections
+  // If already connected, return the existing WebSocket
   if (ws && ws.readyState === WebSocket.OPEN) {
     return ws;
   }
 
-  ws = new WebSocket(url);
+  wsPromise = new Promise(async (resolve, reject) => {
+    try {
+      const config = await getConfig();
+      const url = config.wsUrl;
 
-  ws.onopen = () => {
-    ws?.send(
-      JSON.stringify({
-        type: "register",
-        role: "frontend"
-      })
-    );
-  };
+      if (!url) {
+        throw new Error("WebSocket URL is not configured");
+      }
 
-  ws.onmessage = (event) => {
-    onMessage(JSON.parse(event.data));
-  };
+      ws = new WebSocket(url);
 
-  ws.onclose = () => {
-    ws = null; // allow reconnect later
-    onClose();
-  };
+      ws.onopen = () => {
+        // Only send when WebSocket is fully open
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(
+            JSON.stringify({
+              type: "register",
+              role: "frontend"
+            })
+          );
+        }
+        wsPromise = null; // Clear the promise cache
+        resolve(ws);
+      };
 
-  return ws;
+      ws.onmessage = (event) => {
+        try {
+          onMessage(JSON.parse(event.data));
+        } catch (err) {
+          console.error('Failed to parse WebSocket message:', err);
+        }
+      };
+
+      ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        wsPromise = null;
+        reject(error);
+      };
+
+      ws.onclose = () => {
+        console.log('WebSocket closed');
+        ws = null;
+        wsPromise = null;
+        onClose();
+      };
+    } catch (error) {
+      wsPromise = null;
+      reject(error);
+    }
+  });
+
+  return wsPromise;
 }

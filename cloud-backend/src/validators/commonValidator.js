@@ -8,5 +8,5 @@ export const commandSchema = z.object({
         "RIGHT",
         "STOP"
     ]),
-    speed: z.number().min(0).max(1)
+    speed: z.number().min(0).max(1).optional()
 });
