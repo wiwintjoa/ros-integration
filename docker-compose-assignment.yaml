@@ -1,10 +1,10 @@
-version: "3.7"
 services:
   web-ros:
     image: registry.gitlab.com/movelai_public/assignment/web_ros:1.0.0
     container_name: web-ros
-    network_mode: "host"
     user: movelros
+    ports:
+      - "9090:9090"
     environment:
       MOVEL_MODE: deployment
       AUX_MODE: new

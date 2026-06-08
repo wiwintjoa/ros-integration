@@ -1,9 +1,43 @@
 import { getConfig } from './config';
+import type { RobotTelemetry } from '../types/robot';
 
 let ws: WebSocket | null = null;
 let wsPromise: Promise<WebSocket> | null = null;
 
-export async function connectTelemetry(onMessage, onClose) {
+function normalizeTelemetry(message: unknown): RobotTelemetry | null {
+  if (
+    !message ||
+    typeof message !== "object" ||
+    !("type" in message) ||
+    message.type !== "telemetry" ||
+    !("payload" in message)
+  ) {
+    return null;
+  }
+
+  const payload = message.payload as {
+    position?: {
+      x?: number;
+      y?: number;
+    };
+    battery_percentage?: number;
+    timestamp?: string;
+  };
+
+  return {
+    x: Number(payload.position?.x) || 0,
+    y: Number(payload.position?.y) || 0,
+    battery: Number(payload.battery_percentage) || 0,
+    timestamp: payload.timestamp
+      ? new Date(payload.timestamp).getTime()
+      : Date.now()
+  };
+}
+
+export async function connectTelemetry(
+  onMessage: (telemetry: RobotTelemetry) => void,
+  onClose: () => void
+) {
   // If already connecting, return the existing promise
   if (wsPromise) {
     return wsPromise;
@@ -27,21 +61,25 @@ export async function connectTelemetry(onMessage, onClose) {
 
       ws.onopen = () => {
         // Only send when WebSocket is fully open
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(
+        const socket = ws;
+        if (socket && socket.readyState === WebSocket.OPEN) {
+          socket.send(
             JSON.stringify({
               type: "register",
               role: "frontend"
             })
           );
+          wsPromise = null; // Clear the promise cache
+          resolve(socket);
         }
-        wsPromise = null; // Clear the promise cache
-        resolve(ws);
       };
 
       ws.onmessage = (event) => {
         try {
-          onMessage(JSON.parse(event.data));
+          const telemetry = normalizeTelemetry(JSON.parse(event.data));
+          if (telemetry) {
+            onMessage(telemetry);
+          }
         } catch (err) {
           console.error('Failed to parse WebSocket message:', err);
         }

@@ -1,5 +1,3 @@
-import * as ROSLIB from 'roslib';
-
 const COMMAND_MAP = {
     FORWARD: 'w',
     BACKWARD: 's',
@@ -21,11 +19,9 @@ function publishCommand(publisher, payload) {
         return;
     }
 
-    publisher.publish(
-        new ROSLIB.Message({
-            data: rosCommand
-        })
-    );
+    publisher.publish({
+        data: rosCommand
+    });
 
     console.log(`Published command: ${rosCommand}`);
 }

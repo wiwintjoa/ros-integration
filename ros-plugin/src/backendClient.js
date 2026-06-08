@@ -14,6 +14,7 @@ class BackendClient {
         this.ws = new WebSocket(this.url);
 
         this.ws.on('open', () => {
+            console.log('Connected to backend server');
             this.ws.send(
                 JSON.stringify({
                     type: 'register',
@@ -56,7 +57,10 @@ class BackendClient {
         this.ws.on('error', (error) => {
             console.error('WebSocket error:', error.message);
 
-             this.ws.close();
+            // Properly close the connection on error
+            if (this.ws) {
+                this.ws.close();
+            }
         });
     }
 
