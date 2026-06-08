@@ -20,19 +20,21 @@ class TelemetryService {
         };
     }
 
-    updatePose(position, orientation) {
+    updatePose(position, orientation = null) {
         this.telemetry.position = {
             x: Number(position.x) || 0,
             y: Number(position.y) || 0,
             z: Number(position.z) || 0
         };
 
-        this.telemetry.orientation = {
-            x: Number(orientation.x) || 0,
-            y: Number(orientation.y) || 0,
-            z: Number(orientation.z) || 0,
-            w: Number(orientation.w) || 1
-        };
+        if (orientation) {
+            this.telemetry.orientation = {
+                x: Number(orientation.x) || 0,
+                y: Number(orientation.y) || 0,
+                z: Number(orientation.z) || 0,
+                w: Number(orientation.w) || 1
+            };
+        }
 
         this.telemetry.timestamp = new Date().toISOString();
     }

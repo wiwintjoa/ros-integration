@@ -15,7 +15,7 @@ services:
       - VITE_WS_URL=ws://cloud-backend:3000
       - ROS_PLUGIN_URL=ws://ros-plugin:3000
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -29,7 +29,9 @@ services:
       cloud-backend:
         condition: service_healthy
     environment:
-      - BACKEND_URL=ws://cloud-backend:3000
+      - ROBOT_ID=robot-1
+      - ROSBRIDGE_URL=ws://web-ros:9090
+      - BACKEND_WS_URL=ws://cloud-backend:3000
 
   frontend:
     image: frontend
