@@ -38,13 +38,13 @@ export function createWebSocketServer(server) {
                     if (data.role === 'ros-plugin') {
                         rosClients.add(socket);
                         socket.metadata.role = 'ros-plugin';
-                        console.log(`✓ ROS Plugin registered (Total: ${rosClients.size})`);
+                        console.log(`ROS Plugin registered (Total: ${rosClients.size})`);
                     }
 
                     if (data.role === 'frontend') {
                         frontendClients.add(socket);
                         socket.metadata.role = 'frontend';
-                        console.log(`✓ Frontend registered (Total: ${frontendClients.size})`);
+                        console.log(`Frontend registered (Total: ${frontendClients.size})`);
                     }
 
                     return;
@@ -57,7 +57,7 @@ export function createWebSocketServer(server) {
                     // Update internal robot state
                     robotStateService.update(telemetry);
 
-                    console.log('📊 Telemetry received:', {
+                    console.log('Telemetry received:', {
                         robot: telemetry.robotId,
                         battery: telemetry.battery_percentage,
                         position: { x: telemetry.position.x, y: telemetry.position.y },
@@ -83,7 +83,7 @@ export function createWebSocketServer(server) {
                     }
 
                     if (broadcastCount === 0) {
-                        console.warn('⚠️  No frontend clients available to receive telemetry');
+                        console.warn('No frontend clients available to receive telemetry');
                     }
 
                     return;
@@ -153,9 +153,9 @@ export function createWebSocketServer(server) {
             }
 
             if (sentCount === 0) {
-                console.warn('⚠️  No ROS plugin clients available to receive command');
+                console.warn('No ROS plugin clients available to receive command');
             } else {
-                console.log(`📤 Command sent to ${sentCount} ROS plugin(s):`, {
+                console.log(`Command sent to ${sentCount} ROS plugin(s):`, {
                     command: command.command,
                     robot: command.robotId,
                     timestamp: command.timestamp

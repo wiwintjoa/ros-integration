@@ -23,7 +23,6 @@ async function initROSLIB() {
             throw new Error('ROSLIB.Ros not found in imported module');
         }
         
-        console.log('ROSLIB initialized successfully');
         return ROSLIB;
     } catch (error) {
         console.error('Failed to load roslib:', error.message);
@@ -31,7 +30,6 @@ async function initROSLIB() {
         // Fallback: Try to use global ROSLIB if it exists (for browser environments)
         if (typeof window !== 'undefined' && window.ROSLIB) {
             ROSLIB = window.ROSLIB;
-            console.log('Using global ROSLIB from window object');
             return ROSLIB;
         }
         
@@ -67,7 +65,6 @@ class RosClient {
         });
 
         this.ros.on('connection', () => {
-            console.log('Connected to ROS bridge server');
 
             if (this.poseCallback && !this.poseTopic) {
                 this.subscribePose(this.poseCallback);
@@ -83,10 +80,6 @@ class RosClient {
         });
 
         this.ros.on('close', () => {
-            console.log(
-                'Connection to ROS bridge server closed. Retrying in 5 seconds...'
-            );
-
             this.poseTopic = null;
             this.batteryTopic = null;
             this.commandPublisher = null;

@@ -28,12 +28,9 @@ const robotId = process.env.ROBOT_ID;
  */
 async function startPlugin() {
     try {
-        console.log(`Initializing ROS Plugin for robot: ${robotId}`);
-
         // Initialize ROSLIB first
         await initROSLIB();
-        console.log('ROSLIB module loaded successfully');
-
+        
         // Initialize services
         const telemetryService = new TelemetryService(robotId);
         const backendClient = new BackendClient(process.env.BACKEND_WS_URL);
@@ -83,11 +80,6 @@ async function startPlugin() {
                 console.error('Error publishing command:', error);
             }
         });
-
-        console.log(`✓ ROS Plugin started successfully for robot ${robotId}`);
-        console.log(`  - Connected to ROS Bridge: ${process.env.ROSBRIDGE_URL}`);
-        console.log(`  - Connected to Backend: ${process.env.BACKEND_WS_URL}`);
-
     } catch (error) {
         console.error('✗ Failed to start ROS Plugin:', error.message);
         console.error('Stack:', error.stack);
